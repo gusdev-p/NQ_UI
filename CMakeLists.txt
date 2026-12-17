@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 4.4)
-project(nq-app)
+project(nq-app LANGUAGES CXX C)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -12,16 +12,13 @@ find_package(PkgConfig REQUIRED)
 pkg_check_modules(GTKMM REQUIRED IMPORTED_TARGET gtkmm-4.0)
 pkg_check_modules(WEBKIT REQUIRED IMPORTED_TARGET webkitgtk-6.0)
 
+find_library(UUID_LIBRARY uuid REQUIRED)
+
 add_executable(nq-app
-        include/nq-api/app/app.hpp
-        api/app.cpp
-        include/nq-api/window/window.hpp
-        api/window.cpp
-        include/nq-api/webview/webview.hpp
-        api/webview.cpp
-        include/nq-api/exceptions/webview/webview-exceptions.hpp
-        src/main.cpp
-        include/nq-ui.hpp
+    api/app.cpp
+    api/window.cpp
+    api/webview.cpp
+    src/main.cpp
 )
 
 target_include_directories(nq-app PRIVATE
@@ -31,6 +28,7 @@ target_include_directories(nq-app PRIVATE
 target_link_libraries(nq-app PRIVATE
     PkgConfig::GTKMM
     PkgConfig::WEBKIT
+    ${UUID_LIBRARY}
 )
 
 set_target_properties(nq-app PROPERTIES
