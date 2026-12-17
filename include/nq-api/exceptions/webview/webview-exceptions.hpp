@@ -6,11 +6,16 @@
 #define NQ_APP_WEBVIEW_EXCEPTIONS_HPP
 
 #include <string>
-#include <iostream>
 #include <exception>
 
+/**
+ * Namespace to store all exceptions, split into each class.
+ */
 namespace NQ_EXCEPTIONS {
     namespace WebView {
+        /**
+         * Exception that are throw when you try to make any operation on a NQ_UI::WebView without the WebView even exists.
+         */
         class NoWebViewFoundException : public std::exception {
         private:
             std::string message;
@@ -22,6 +27,9 @@ namespace NQ_EXCEPTIONS {
             }
         };
 
+        /**
+         * Exception that are throw when you give too many custom parameters in the WebView.
+         */
         class ToManyOptionsException : public std::exception {
         private:
             std::string message;
