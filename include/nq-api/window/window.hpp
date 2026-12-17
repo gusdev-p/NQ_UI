@@ -6,20 +6,48 @@
 #define NQ_APP_WINDOW_HPP
 
 #include <gtkmm.h>
+#include "nq-api/event/events.hpp"
 
 namespace NQ_CONFIGS {
+    /**
+     * Window config array.
+     */
     struct Window {
+        // The window width.
         unsigned int width = 600;
+        // the window height.
         unsigned int height = 400;
 
+        // the window title.
         std::string title = "NQ-UI";
+
+        // a boolean value that represents if the window can resize.
+        bool resizable = true;
+        // a boolean value that represents if the window has a frame (the top bar with title and the buttons)
+        bool frame = true;
+        // a boolean value that represents if the window is a modal.
+        bool modal = false;
+        // a boolean value that represents if the window can be closed by the 'close button' in the top bar (frame).
+        bool closable = true;
     };
 }
 
 namespace NQ_UI {
+    /**
+     * Represents the Window of your App. With the UI included!
+     * @param config A NQ_CONFIGS config array, for default values use an empty one.
+     * @note This class is a Gtk::Window too, so if you want to add some extra UI items feel free!
+     */
     class Window: public Gtk::Window {
     public:
         Window(const NQ_CONFIGS::Window& config, GtkWidget* webview);
+
+        /**
+         * Event triggered every time the window is resized.
+         * @warning Use it with knowledge, this event is triggered every frame.
+         */
+        NQ_EVENT::Event<unsigned int, unsigned int> onResize;
+
     private:
         Gtk::Box container;
     };
