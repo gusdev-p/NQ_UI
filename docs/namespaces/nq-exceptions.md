@@ -1,21 +1,34 @@
 # NQ_EXCEPTIONS Namespace
 
-Here is a dedicated namespace just to store all exceptions that the framework may throw on you face before your app runs perfectly. Got stuck in some exception? here you probably will find out how to solve.
+`NQ_EXCEPTIONS` contains the framework's WebView-specific exception classes. Both derive from `std::exception`; catch them by reference and use `what()` to read the message.
 
 ## Exceptions
 
-- `NoWebViewFoundException`: Some of the most simple and at the same time one of the most hard ones to fix. As the name says, this happens when your **WebView** don't exist anymore, probably because the lifecycle of C++ classes.
+### `NQ_EXCEPTIONS::WebView::NoWebViewFoundException`
 
-- `ToManyOptionsException`: This error is one of the most simple ones, basically it tells you that you give too many parameters for a class to configure. Here an example:
+- **Base class:** `std::exception`.
+- **Public constructor:** `NoWebViewFoundException(const std::string& message)`.
+- **Public method:** `const char* what() const noexcept` returns the stored message.
+
+This exception is used when an operation cannot proceed because the WebView object has no underlying WebKit view.
+
+### `NQ_EXCEPTIONS::WebView::ToManyOptionsException`
+
+- **Base class:** `std::exception`.
+- **Public constructor:** `ToManyOptionsException(const std::string& message)`.
+- **Public method:** `const char* what() const noexcept` returns the stored message.
+
+The constructor of `NQ_UI::WebView` throws this exception when both `url` and `filepath` are set in its configuration. The class name is spelled `ToManyOptionsException` in the current API.
 
 ```c++
+#include <iostream>
 #include "nq-ui.hpp"
 
-// [...]
-NQ_UI::WebView webview({ .url = "https://www.google.com", .filepath = "/home/user/index.html" });
-// [...]
+try {
+    NQ_UI::WebView view({.url = "https://example.com", .filepath = "index.html"});
+} catch (const NQ_EXCEPTIONS::WebView::ToManyOptionsException& error) {
+    std::cerr << error.what() << '\n';
+}
 ```
 
-Notice something out? if this exception pops up to you probably not. Basically here in the **WebView** you CAN'T give the parameters `url` and `filepath` at the same time, because each one overrides each one.
-
-So... How do I fix? Simple, just remove `url` or the `filepath` parameter and done! this exception may not appear to you anymore.
+Other errors in the project may use standard exceptions such as `std::runtime_error` or `std::invalid_argument`; they are not all defined in this namespace.

@@ -1,11 +1,110 @@
 # NQ_UI Namespace
 
-The main namespace used to store all classes for you build your app. This namespace has nothing more than all the classes (App, Window, WebView etc...).
+`NQ_UI` contains the main classes used to build an application. Include `nq-ui.hpp` to use them.
 
 ## Classes
 
-- `App`: The main class responsible for hang everything your app needs, your UI? this guy here handles it.
+### `NQ_UI::App`
 
-- `Window`: The class that is responsible for display all the "brute UI" (GTK4) and you WebView.
+Represents the application and starts its GTK event loop.
 
-- `WebView`: Without this class you won't even see your beautiful HTML file.
+- **Base class:** `Gtk::Application`.
+- **Constructor:** `App(const NQ_CONFIGS::App& config)`; pass `{}` to use defaults.
+- **Public method:** `void mount(NQ_UI::Window& window)` adds and presents the window when the application activates.
+- **Public property:** `NQ_EVENT::Event<> onClose` is emitted when the application shuts down.
+
+```c++
+#include "nq-ui.hpp"
+
+int main() {
+    NQ_UI::App app({.uuid = "com.example.myapp"});
+    NQ_UI::WebView view({.filepath = "index.html"});
+    NQ_UI::Window window({}, view.get_widget());
+    app.mount(window);
+    return app.run();
+}
+```
+
+As a `Gtk::Application`, `App` also provides GTKmm's inherited public API; see GTKmm documentation for those methods.
+
+### `NQ_UI::Window`
+
+Represents the native application window and places the supplied WebView inside it.
+
+- **Base class:** `Gtk::Window`.
+- **Constructor:** `Window(const NQ_CONFIGS::Window& config, GtkWidget* webview)`.
+- **Public property:** `NQ_EVENT::Event<unsigned int, unsigned int> onResize` is emitted when the window's default width or height changes. It is intended to provide dimensions; the current implementation's height-change callback emits height before width, so check the order if relying on this event.
+
+```c++
+NQ_UI::WebView view({.filepath = "index.html"});
+NQ_UI::Window window({.title = "My app", .width = 800, .height = 500}, view.get_widget());
+```
+
+The configuration also controls resizability, decorations, modality, and whether the close control is enabled. See [NQ_CONFIGS](./nq-configs.md). Because it is a `Gtk::Window`, GTKmm's inherited public API is available too.
+
+### `NQ_UI::WebView`
+
+Displays a local HTML file or a web address. It uses composition rather than inheriting from a GTK or WebKit widget; use `get_widget()` when placing it in a `Window`.
+
+- **Constructor:** `WebView(const NQ_CONFIGS::WebView& config)`.
+- **Destructor:** `~WebView()` releases IPC-related WebKit handlers and scripts installed by the view.
+- **`GtkWidget* get_widget() const`:** returns the GTK widget to place in a container.
+- **`void loadFile(const std::string& filepath)`:** loads a local file.
+- **`void loadURL(const std::string& url)`:** loads a URL.
+- **`void setAPI(const NQ_UI::API& api)`:** attaches one native API to this view. Calling it more than once throws `std::runtime_error`.
+- **`template<typename T> void send(const std::string& channel, const T& infos)`:** serializes supported data and dispatches a JavaScript `CustomEvent` on `window`; the payload is available as `event.detail`. Empty channel names are invalid. See [NQ_JSON](./nq-json.md).
+- **Public property:** `NQ_EVENT::Event<std::string> onURLChange` emits the current URI when it changes.
+- **Public property:** `NQ_EVENT::Event<std::string, bool> onPageLoaded` emits the URI and a boolean after a successful load. In the current implementation this event is emitted only when the boolean is `false`; failed loads are reported through `onPageFailed` instead.
+- **Public property:** `NQ_EVENT::Event<std::string, std::string> onPageFailed` emits the URI and error message when loading fails.
+
+```c++
+#include <iostream>
+#include "nq-ui.hpp"
+
+NQ_UI::WebView view({.filepath = "index.html"});
+view.onPageLoaded.connect([](std::string url, bool failed) {
+    std::cout << "Loaded " << url << ", failed: " << failed << '\n';
+});
+view.loadURL("https://example.com");
+```
+
+The context menu is disabled by default; set `context_menu = true` in its configuration to enable the default browser menu.
+
+### `NQ_UI::API`
+
+Registers C++ methods that JavaScript can call through the WebView. The API name becomes the JavaScript object name. For example, `API("native")` exposes registered methods as `window.native.methodName(...)`.
+
+- **Constructor:** `explicit API(std::string codename)`; an empty name is rejected.
+- **Type alias:** `API::ReturnPtr` is `std::unique_ptr<NQ_RETURN::ReturnType>` and is the return type required from exposed callbacks.
+- **`void expose(std::string filepath)`:** reads a JavaScript file and injects its contents into the page alongside the bridge. Failure to open the file throws `std::runtime_error`.
+- **`template<typename Callable> void expose_method(std::string method_name, Callable&& callback)`:** registers a C++ callable; its supported argument types are inferred from the callable signature.
+- **`template<typename... Args> ReturnPtr call(const std::string& method_name, Args&&... args) const`:** calls a registered method directly from C++ using individual arguments.
+- **`ReturnPtr call(const std::string& method_name, const std::vector<std::any>& arguments) const`:** calls a method using a dynamic argument vector.
+- **`std::string get_name() const`:** returns the API name.
+- **`std::vector<std::string> get_scripts() const`:** returns the JavaScript source loaded by `expose`; empty when no file was exposed.
+- **`std::vector<std::string> get_method_names() const`:** returns registered method names.
+- **`std::vector<NQ_RETURN::RETURN_TYPE> get_method_argument_types(const std::string& method_name) const`:** returns the declared argument types; throws if the method does not exist.
+
+Supported IPC arguments are `std::string`, `int`, `bool`, and `std::vector` of each of those types. A callback must return one of the `NQ_RETURN` objects wrapped in `ReturnPtr` (or a null pointer). Wrong argument counts/types or C++ exceptions reject the JavaScript promise.
+
+```c++
+#include "nq-ui.hpp"
+
+NQ_UI::API api("native");
+api.expose_method("greet", [](std::string name) -> NQ_UI::API::ReturnPtr {
+    auto result = std::make_unique<NQ_RETURN::StringReturnType>();
+    result->value = "Hello, " + name + "!";
+    return result;
+});
+
+NQ_UI::WebView view({.filepath = "index.html"});
+view.setAPI(api);
+```
+
+JavaScript:
+
+```js
+const greeting = await window.native.greet("Ada");
+```
+
+Only attach native methods to pages you trust: page scripts can invoke every method registered on the WebView.
