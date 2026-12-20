@@ -4,10 +4,30 @@
 
 #include "nq-ui.hpp"
 #include <iostream>
+#include <filesystem>
+#include <map>
 
 int main() {
     NQ_UI::App app({.uuid = "dev.gusdev.meuapphe"});
-    NQ_UI::WebView webview({.url = "https://www.google.com"});
+
+    NQ_UI::API api("nq");
+
+    const auto project_root = std::filesystem::path(__FILE__).parent_path().parent_path();
+    api.expose((project_root / "src/js/nq_ui_api.js").string());
+    api.expose_method("get_version", []() -> NQ_UI::API::ReturnPtr {
+        auto version = std::make_unique<NQ_RETURN::StringReturnType>();
+        version->value = NQ_UI_VERSION;
+        return version;
+    });
+    api.expose_method("greet", [](std::string name, int age) -> NQ_UI::API::ReturnPtr {
+        auto greet = std::make_unique<NQ_RETURN::StringReturnType>();
+        greet->value = "Opa " + name + "! tu tem " + std::to_string(age) + " anos!";
+        return greet;
+    });
+    NQ_UI::WebView webview({.filepath = (project_root / "examples/teste.html").string()});
+
+    webview.setAPI(api);
+
     NQ_UI::Window window({.title = "Meu App HEHE"}, webview.get_widget());
 
     app.mount(window);
@@ -22,6 +42,10 @@ int main() {
 
     auto urlLoadedCallback = webview.onPageLoaded.connect([&](std::string url, bool failedBefore) {
         std::cout << "page loaded: " << url << " Failed Before: " << failedBefore << std::endl;
+        webview.send("cpp-message", std::map<std::string, std::string>{
+            {"message", "Hello from C++!"},
+            {"source", "NQ_UI"}
+        });
     });
 
     auto urlFailedCallback = webview.onPageFailed.connect([&](std::string url, std::string error) {

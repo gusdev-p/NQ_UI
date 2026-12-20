@@ -29,3 +29,45 @@ int main() {
 ```
 
 For more information about other namespaces or what parameter each class has you may like check the [documentation](./docs).
+
+## C++ and JavaScript IPC
+
+Attach an `API` to a `WebView` to expose native methods. JavaScript calls return promises, and exposed methods can accept `std::string`, `int`, `bool`, or vectors of those types. Return values use the matching classes in `return_types.hpp`.
+
+```c++
+NQ_UI::API api("nq");
+api.expose_method("get_version", []() -> NQ_UI::API::ReturnPtr {
+    auto result = std::make_unique<NQ_RETURN::StringReturnType>();
+    result->value = NQ_UI_VERSION;
+    return result;
+});
+
+NQ_UI::WebView webview({.filepath = "path/to/index.html"});
+webview.setAPI(api);
+```
+
+The API name is the JavaScript namespace, so the method above is available as `window.nq.get_version()`:
+
+```js
+const version = await window.nq.get_version();
+```
+
+Native exceptions and invalid argument types reject the returned promise. Only expose the API to content you trust, since pages loaded in the WebView can call registered native methods.
+
+### Sending events from C++ to JavaScript
+
+`WebView::send` dispatches a `CustomEvent` on `window`; its `detail` contains the serialized data. Scalars, vectors, and maps with `std::string` keys are supported, including nested vectors/maps and the return types from `return_types.hpp`.
+
+```c++
+webview.send("download-progress", std::map<std::string, int>{{"percent", 75}});
+```
+
+Listen for the channel in JavaScript and read the payload from `event.detail`:
+
+```js
+window.addEventListener("download-progress", event => {
+    console.log(event.detail.percent); // 75
+});
+```
+
+Send events after the page has loaded and registered its listener, and call `send` from the GTK/WebKit UI thread.

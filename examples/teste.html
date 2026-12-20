@@ -2,9 +2,31 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Title</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>NQ-UI IPC example</title>
 </head>
 <body>
-    <h1>RECEBA NQ-UI!</h1>
+    <h1>NQ-UI IPC example</h1>
+    <p>Native C++ version: <span id="version">Loading…</span></p>
+    <p>greet Result: <span id="greet">Loading...</span></p>
+    <p>C++ → JS event: <span id="cpp-message">Waiting for a message...</span></p>
+    <script>
+        window.addEventListener("cpp-message", event => {
+            const message = document.getElementById("cpp-message");
+            message.textContent = `${event.detail.message} (source: ${event.detail.source})`;
+        });
+
+        document.addEventListener("DOMContentLoaded", async () => {
+            const version = document.getElementById("version");
+            const greet = document.getElementById("greet");
+            try {
+                version.textContent = await NQ.internal.version();
+                greet.textContent =  await NQ.internal.greeting("user", 67);
+            } catch (error) {
+                version.textContent = error.message;
+                greet.textContent = error.message;
+            }
+        });
+    </script>
 </body>
 </html>
