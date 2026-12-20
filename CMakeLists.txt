@@ -19,6 +19,7 @@ add_executable(nq-app
     api/window.cpp
     api/webview.cpp
     src/main.cpp
+    api/api.cpp
 )
 
 target_include_directories(nq-app PRIVATE
@@ -34,3 +35,14 @@ target_link_libraries(nq-app PRIVATE
 set_target_properties(nq-app PROPERTIES
     OUTPUT_NAME "${NQ_OUTPUT_NAME}"
 )
+
+include(CTest)
+if(BUILD_TESTING)
+    add_executable(nq-api-test
+        tests/api_test.cpp
+        api/api.cpp
+    )
+    target_include_directories(nq-api-test PRIVATE include)
+    target_link_libraries(nq-api-test PRIVATE PkgConfig::WEBKIT)
+    add_test(NAME nq-api-dispatch COMMAND nq-api-test)
+endif()

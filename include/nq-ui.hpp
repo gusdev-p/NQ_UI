@@ -19,5 +19,7 @@
 #include "nq-api/window/window.hpp"
 #include "nq-api/exceptions/webview/webview-exceptions.hpp"
 #include "nq-api/utils/uuid.hpp"
+#include "nq-api/api/api.hpp"
+#include "nq-api/api/return_type/return_types.hpp"
 
 #endif //NQ_APP_NQ_UI_HPP
