@@ -1,4 +1,6 @@
 cmake_minimum_required(VERSION 4.4)
+
+# your CMake project name
 project(nq-app LANGUAGES CXX C)
 
 set(CMAKE_CXX_STANDARD 20)
