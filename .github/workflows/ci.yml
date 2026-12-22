@@ -27,10 +27,10 @@ jobs:
           "$RUNNER_TEMP/cmake-venv/bin/pip" install cmake==4.4.5
 
       - name: Configure
-        run: "$RUNNER_TEMP/cmake-venv/bin/cmake" -S . -B build -DBUILD_TESTING=ON
+        run: '"$RUNNER_TEMP/cmake-venv/bin/cmake" -S . -B build -DBUILD_TESTING=ON'
 
       - name: Build application and tests
-        run: "$RUNNER_TEMP/cmake-venv/bin/cmake" --build build --parallel
+        run: '"$RUNNER_TEMP/cmake-venv/bin/cmake" --build build --parallel'
 
       - name: Run automated tests
-        run: "$RUNNER_TEMP/cmake-venv/bin/ctest" --test-dir build --output-on-failure
+        run: '"$RUNNER_TEMP/cmake-venv/bin/ctest" --test-dir build --output-on-failure'
