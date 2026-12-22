@@ -28,6 +28,9 @@ namespace NQ_CONFIGS {
 
         // if true, every time you press the right click in your mouse it will show the classic menu of browsers.
         bool context_menu = false;
+
+        // if true, every 'console.*' operation in the WebKit will be displayed in the app console. Usually used for debug.
+        bool print_console = true;
     };
 }
 

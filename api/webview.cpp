@@ -59,77 +59,86 @@ NQ_UI::WebView::WebView(const NQ_CONFIGS::WebView& config) {
         this
     );
 
-             // onURLChange event support.
-             g_signal_connect(
-                 webview,
-                 "notify::uri",
-                 G_CALLBACK(+[](GObject* object, GParamSpec* pspec, gpointer data) {
-                     auto* event = static_cast<NQ_EVENT::Event<std::string>*>(data);
-                     auto* webview = WEBKIT_WEB_VIEW(object);
+    // onURLChange event support.
+    g_signal_connect(
+    webview,
+    "notify::uri",
+    G_CALLBACK(+[](GObject* object, GParamSpec* pspec, gpointer data) {
+        auto* event = static_cast<NQ_EVENT::Event<std::string>*>(data);
+        auto* webview = WEBKIT_WEB_VIEW(object);
 
-                     const char* url = webkit_web_view_get_uri(webview);
+        const char* url = webkit_web_view_get_uri(webview);
 
-                     event->emit(url ? std::string(url) : "");
-                 }),
-                 &onURLChange
-             );
+        event->emit(url ? std::string(url) : "");
+    }),
+    &onURLChange
+    );
 
-             // context_menu config support.
-             if (!config.context_menu) {
-                 g_signal_connect(
-                     webview,
-                     "context-menu",
-                     G_CALLBACK(+[](
-                         WebKitWebView* view,
-                         WebKitContextMenu* menu,
-                         GdkEvent* event,
-                         WebKitHitTestResult* hit_test,
-                         gpointer data
-                     ) -> gboolean {
-                         return true;
-                     }),
-                     nullptr
-                 );
-             }
+    // context_menu config support.
+    if (!config.context_menu) {
+        g_signal_connect(
+        webview,
+        "context-menu",
+        G_CALLBACK(+[](
+        WebKitWebView* view,
+        WebKitContextMenu* menu,
+        GdkEvent* event,
+        WebKitHitTestResult* hit_test,
+        gpointer data
+        ) -> gboolean {
+            return true;
+        }),
+        nullptr
+        );
+    }
 
-             if (config.url.has_value() && config.filepath.has_value()) {
-                 throw NQ_EXCEPTIONS::WebView::ToManyOptionsException("You can't specify the 'url' and 'filepath' parameters together.");
-             }
+    if (config.url.has_value() && config.filepath.has_value()) {
+        throw NQ_EXCEPTIONS::WebView::ToManyOptionsException("You can't specify the 'url' and 'filepath' parameters together.");
+    }
 
-             if (config.url.has_value()) {
-                 std::cout << "URL: " << config.url.value() << std::endl;
+    if (config.url.has_value()) {
+        std::cout << "URL: " << config.url.value() << std::endl;
                  webkit_web_view_load_uri(webview, config.url.value().c_str());
-             }
-             else if (config.filepath.has_value()) {
-                 webkit_web_view_load_uri(webview, Glib::filename_to_uri(config.filepath.value()).c_str());
-             }
-         }
+    }
+    else if (config.filepath.has_value()) {
+        webkit_web_view_load_uri(webview, Glib::filename_to_uri(config.filepath.value()).c_str());
+    }
 
-     NQ_UI::WebView::~WebView() {
-         if (!webview) {
-             return;
-         }
+    if (config.print_console) {
+        auto* settings = webkit_web_view_get_settings(webview);
 
-         g_signal_handlers_disconnect_by_data(webview, this);
-         g_signal_handlers_disconnect_by_data(webview, &onURLChange);
+        webkit_settings_set_enable_write_console_messages_to_stdout(
+            settings,
+            true
+        );
+    }
+}
 
-         WebKitUserContentManager* manager = webkit_web_view_get_user_content_manager(webview);
-         if (apiInstalled) {
-             if (ipcSignalId) {
-                 g_signal_handler_disconnect(manager, ipcSignalId);
-             }
-             webkit_user_content_manager_unregister_script_message_handler(
-                 manager,
-                 ipcHandlerName.c_str(),
-                 nullptr
-             );
-         }
+NQ_UI::WebView::~WebView() {
+    if (!webview) {
+        return;
+    }
 
-         if (ipcScript) {
-             webkit_user_content_manager_remove_script(manager, ipcScript);
-             webkit_user_script_unref(ipcScript);
-         }
-     }
+    g_signal_handlers_disconnect_by_data(webview, this);
+    g_signal_handlers_disconnect_by_data(webview, &onURLChange);
+
+    WebKitUserContentManager* manager = webkit_web_view_get_user_content_manager(webview);
+    if (apiInstalled) {
+        if (ipcSignalId) {
+            g_signal_handler_disconnect(manager, ipcSignalId);
+        }
+        webkit_user_content_manager_unregister_script_message_handler(
+        manager,
+        ipcHandlerName.c_str(),
+        nullptr
+        );
+    }
+
+    if (ipcScript) {
+        webkit_user_content_manager_remove_script(manager, ipcScript);
+        webkit_user_script_unref(ipcScript);
+    }
+}
 
 // load file
 void NQ_UI::WebView::loadFile(const std::string& filepath) {

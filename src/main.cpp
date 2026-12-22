@@ -24,7 +24,7 @@ int main() {
         greet->value = "Opa " + name + "! tu tem " + std::to_string(age) + " anos!";
         return greet;
     });
-    NQ_UI::WebView webview({.filepath = (project_root / "examples/teste.html").string()});
+    NQ_UI::WebView webview({.filepath = (project_root / "examples/teste.html").string() });
 
     webview.setAPI(api);
 
