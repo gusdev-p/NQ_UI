@@ -18,6 +18,9 @@ namespace NQ_CONFIGS {
         // the window height.
         unsigned int height = 400;
 
+        // if true, the specified size will be set as default, use false to use an automatic one.
+        bool set_size = true;
+
         // the window title.
         std::string title = "NQ-UI";
 
@@ -42,13 +45,15 @@ namespace NQ_UI {
     public:
         Window(const NQ_CONFIGS::Window& config, GtkWidget* webview);
 
+        void ask_permission(const std::string& message, std::function<void(bool)>);
+        void warn(const std::string& message);
+
         /**
          * Event triggered every time the window is resized.
          * @warning Use it with knowledge, this event is triggered every frame.
          */
         NQ_EVENT::Event<unsigned int, unsigned int> onResize;
 
-    private:
         Gtk::Box container;
     };
 }
