@@ -21,7 +21,7 @@ int main() {
     });
     api.expose_method("greet", [](std::string name, int age) -> NQ_UI::API::ReturnPtr {
         auto greet = std::make_unique<NQ_RETURN::StringReturnType>();
-        greet->value = "Opa " + name + "! tu tem " + std::to_string(age) + " anos!";
+        greet->value = "Hello " + name + "! You are " + std::to_string(age) + " years old!";
         return greet;
     });
     NQ_UI::WebView webview({.filepath = (project_root / "examples/teste.html").string() });
@@ -46,11 +46,22 @@ int main() {
             {"message", "Hello from C++!"},
             {"source", "NQ_UI"}
         });
+
+        window.ask_permission("Do you like NQ-UI?", [&](bool result) {
+            if (result) {
+                std:: cout << "user like!" << std::endl;
+                window.warn("Thanks to like it!");
+            } else {
+                std:: cout << "user unlike!" << std::endl;
+                window.warn("Why? :(");
+            }
+        });
     });
 
     auto urlFailedCallback = webview.onPageFailed.connect([&](std::string url, std::string error) {
         std::cerr << "Error in url: '" << url << "' error: " << error << std::endl;
     });
+
 
     return app.run();
 }
