@@ -22,6 +22,7 @@ add_executable(nq-app
     api/webview.cpp
     src/main.cpp
     api/api.cpp
+    api/dialog.cpp
 )
 
 target_include_directories(nq-app PRIVATE
