@@ -47,6 +47,8 @@ namespace NQ_UI {
          */
         NQ_EVENT::Event<> onClose;
 
+        Gtk::Window* main_window;
+
     };
 }
 
