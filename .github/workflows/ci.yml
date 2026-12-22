@@ -1,0 +1,36 @@
+name: Build and tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends \
+            libgtkmm-4.0-dev \
+            libwebkitgtk-6.0-dev \
+            pkg-config \
+            uuid-dev
+
+      - name: Install required CMake version
+        run: |
+          python3 -m venv "$RUNNER_TEMP/cmake-venv"
+          "$RUNNER_TEMP/cmake-venv/bin/pip" install cmake==4.4.5
+
+      - name: Configure
+        run: "$RUNNER_TEMP/cmake-venv/bin/cmake" -S . -B build -DBUILD_TESTING=ON
+
+      - name: Build application and tests
+        run: "$RUNNER_TEMP/cmake-venv/bin/cmake" --build build --parallel
+
+      - name: Run automated tests
+        run: "$RUNNER_TEMP/cmake-venv/bin/ctest" --test-dir build --output-on-failure

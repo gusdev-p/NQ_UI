@@ -1,5 +1,7 @@
 # NQ-UI
 
+[![Build and tests](https://github.com/gusdev-p/NQ_UI/actions/workflows/ci.yml/badge.svg)](https://github.com/gusdev-p/NQ_UI/actions/workflows/ci.yml)
+
 A simple framework that has focus on HTML/CSS/JS UI. Inspired in the [Electron](https://www.electronjs.org/) and [Tauri](https://v2.tauri.app/).
 
 ## What is this framework for?
@@ -71,3 +73,7 @@ window.addEventListener("download-progress", event => {
 ```
 
 Send events after the page has loaded and registered its listener, and call `send` from the GTK/WebKit UI thread.
+
+## Automated tests
+
+GitHub Actions builds the application and runs the native API tests on every push and pull request. The badge at the top of this README displays the latest workflow result. The test cases and their current scope are documented in [docs/testing.md](./docs/testing.md).

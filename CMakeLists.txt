@@ -3,6 +3,8 @@ cmake_minimum_required(VERSION 4.4)
 # your CMake project name
 project(nq-app LANGUAGES CXX C)
 
+include(CTest)
+
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
@@ -38,3 +40,16 @@ target_link_libraries(nq-app PRIVATE
 set_target_properties(nq-app PROPERTIES
     OUTPUT_NAME "${NQ_OUTPUT_NAME}"
 )
+
+if(BUILD_TESTING)
+    add_executable(nq-api-tests
+        tests/api_tests.cpp
+        api/api.cpp
+    )
+
+    target_include_directories(nq-api-tests PRIVATE
+        include
+    )
+
+    add_test(NAME api_tests COMMAND nq-api-tests)
+endif()
