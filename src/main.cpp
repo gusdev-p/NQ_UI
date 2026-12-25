@@ -76,6 +76,9 @@ int main() {
                 window.warn("Why? :(");
             }
         });
+
+        std::cout << "use dark mode? " << NQ_UI::System::use_dark_mode() << std::endl;
+        std::cout << "accent color: " << NQ_UI::System::get_accent_color(window) << std::endl;
     });
 
     // when the URL or file fails on loading.
