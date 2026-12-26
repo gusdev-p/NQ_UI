@@ -30,6 +30,7 @@ add_executable(nq-app
     api/api.cpp
     api/dialog.cpp
     api/system.cpp
+    api/argument_parser.cpp
 
     # your app files here
     src/main.cpp

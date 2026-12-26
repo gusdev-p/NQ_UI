@@ -7,7 +7,7 @@
 #include <filesystem>
 #include <map>
 
-int main() {
+int main(int argc, char **argv) {
     // create the app
     NQ_UI::App app({.uuid = "dev.gusdev.meuapphe"});
 
@@ -85,6 +85,15 @@ int main() {
     auto urlFailedCallback = webview.onPageFailed.connect([&](std::string url, std::string error) {
         std::cerr << "Error in url: '" << url << "' error: " << error << std::endl;
     });
+
+    // add custom help argument support
+    NQ_APP::ArgumentParser args;
+
+    args.add_argument("--help",  [&]() {
+       std::cout << "Help to you? nah" << std::endl;
+    });
+
+    args.parse(argc, argv);
 
     // return the app execution
     return app.run();

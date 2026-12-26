@@ -22,5 +22,6 @@
 #include "nq-api/api/api.hpp"
 #include "nq-api/api/return_type/return_types.hpp"
 #include "nq-api/system/system.hpp"
+#include "nq-api/argument_parser/argument_parser.hpp"
 
 #endif //NQ_APP_NQ_UI_HPP
