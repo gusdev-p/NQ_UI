@@ -57,12 +57,48 @@ if(BUILD_TESTING)
     add_executable(nq-api-tests
         tests/api_tests.cpp
         api/api.cpp
-            include/nq-api/utils/executer.hpp
+        include/nq-api/utils/executer.hpp
     )
 
     target_include_directories(nq-api-tests PRIVATE
         include
     )
+    target_compile_definitions(nq-api-tests PRIVATE
+        NQ_TEST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}"
+    )
 
     add_test(NAME api_tests COMMAND nq-api-tests)
+
+    add_executable(nq-event-tests
+        tests/event_tests.cpp
+    )
+    target_include_directories(nq-event-tests PRIVATE
+        include
+    )
+    target_link_libraries(nq-event-tests PRIVATE
+        ${UUID_LIBRARY}
+    )
+    add_test(NAME event_tests COMMAND nq-event-tests)
+
+    add_executable(nq-json-tests
+        tests/json_tests.cpp
+    )
+    target_include_directories(nq-json-tests PRIVATE
+        include
+    )
+    target_link_libraries(nq-json-tests PRIVATE
+        PkgConfig::WEBKIT
+    )
+    add_test(NAME json_tests COMMAND nq-json-tests)
+
+    add_executable(nq-uuid-tests
+        tests/uuid_tests.cpp
+    )
+    target_include_directories(nq-uuid-tests PRIVATE
+        include
+    )
+    target_link_libraries(nq-uuid-tests PRIVATE
+        ${UUID_LIBRARY}
+    )
+    add_test(NAME uuid_tests COMMAND nq-uuid-tests)
 endif()

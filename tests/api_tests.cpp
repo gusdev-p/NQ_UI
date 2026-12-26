@@ -108,6 +108,62 @@ namespace {
         }, "Calling a method with the wrong argument count should fail.");
     }
 
+    void testWrongArgumentTypeIsRejected() {
+        NQ_UI::API api("editor");
+        api.expose_method("needs_number", [](int) -> NQ_UI::API::ReturnPtr {
+            return std::make_unique<NQ_RETURN::NumberReturnType>();
+        });
+
+        requireThrows<std::bad_any_cast>([&api] {
+            api.call("needs_number", std::string("not a number"));
+        }, "Calling a method with an argument of the wrong type should fail.");
+    }
+
+    void testMethodCanBeReplaced() {
+        NQ_UI::API api("editor");
+        api.expose_method("value", []() -> NQ_UI::API::ReturnPtr {
+            auto result = std::make_unique<NQ_RETURN::StringReturnType>();
+            result->value = "old";
+            return result;
+        });
+        api.expose_method("value", [](int input) -> NQ_UI::API::ReturnPtr {
+            auto result = std::make_unique<NQ_RETURN::NumberReturnType>();
+            result->value = input;
+            return result;
+        });
+
+        require(api.get_method_names() == std::vector<std::string>{"value"}, "Replacing a method added a duplicate method name.");
+        require(
+            api.get_method_argument_types("value") == std::vector<NQ_RETURN::RETURN_TYPE>{NQ_RETURN::NUMBER},
+            "Replacing a method did not update its argument metadata."
+        );
+
+        auto result = api.call("value", 27);
+        const auto* number_result = dynamic_cast<const NQ_RETURN::NumberReturnType*>(result.get());
+        require(number_result != nullptr, "Replaced method did not return its new result type.");
+        require(number_result->value == 27, "Replaced method callback was not invoked.");
+    }
+
+    void testMissingMethodMetadataIsRejected() {
+        NQ_UI::API api("editor");
+        requireThrows<NQ_EXCEPTIONS::API::NoAPIMethodFound>([&api] {
+            api.get_method_argument_types("missing");
+        }, "Looking up argument metadata for an unknown method should fail.");
+    }
+
+    void testExposedScriptIsLoadedAndMissingScriptIsRejected() {
+        NQ_UI::API api("editor");
+        api.expose(std::string(NQ_TEST_SOURCE_DIR) + "/src/js/nq_ui_api.js");
+
+        const auto scripts = api.get_scripts();
+        require(scripts.size() == 1, "Exposing a valid script did not register exactly one script.");
+        require(scripts.front().find("NQ.internal") != std::string::npos, "Exposed script contents were not preserved.");
+
+        requireThrows<NQ_EXCEPTIONS::API::CantOpenAPIFile>([&api] {
+            api.expose(std::string(NQ_TEST_SOURCE_DIR) + "/tests/missing_api_script_for_tests.js");
+        }, "Exposing a missing script should fail.");
+    }
+
     void runTest(const char* name, void (*test)()) {
         test();
         std::cout << "[PASS] " << name << '\n';
@@ -122,6 +178,10 @@ int main() {
         runTest("empty method name is rejected", testEmptyMethodNameIsRejected);
         runTest("unknown method is rejected", testUnknownMethodIsRejected);
         runTest("wrong argument count is rejected", testWrongArgumentCountIsRejected);
+        runTest("wrong argument type is rejected", testWrongArgumentTypeIsRejected);
+        runTest("registered method can be replaced", testMethodCanBeReplaced);
+        runTest("metadata lookup for unknown method is rejected", testMissingMethodMetadataIsRejected);
+        runTest("valid exposed script is loaded and missing script is rejected", testExposedScriptIsLoadedAndMissingScriptIsRejected);
     } catch (const std::exception& exception) {
         std::cerr << "[FAIL] " << exception.what() << '\n';
         return 1;

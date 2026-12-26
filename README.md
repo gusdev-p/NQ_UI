@@ -76,7 +76,7 @@ Send events after the page has loaded and registered its listener, and call `sen
 
 ## Automated tests
 
-GitHub Actions builds the application and runs the native API tests on every push and pull request. The badge at the top of this README displays the latest workflow result. The test cases and their current scope are documented in [docs/testing.md](./docs/testing.md).
+GitHub Actions builds the application and runs all native CTest suites (API, Event, JSON encoding, and UUID) on every push and pull request. The badge at the top of this README displays the latest workflow result. The test cases and their current scope are documented in [docs/testing.md](./docs/testing.md).
 
 ## Contributing and security
 
