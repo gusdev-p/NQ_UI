@@ -45,7 +45,17 @@ namespace NQ_UI {
     public:
         Window(const NQ_CONFIGS::Window& config, GtkWidget* webview);
 
-        void ask_permission(const std::string& message, std::function<void(bool)>);
+        /**
+         * Open a window with a question and buttons to confirm or deny it.
+         * @param message The question to be displayed.
+         * @param callback A callback that receives the boolean value that tells if the user confirmed or denied. Must return void.
+         */
+        void ask_permission(const std::string& message, std::function<void(bool)> callback);
+
+        /**
+         * Displays a warning message to the user.
+         * @param message The warning to be displayed.
+         */
         void warn(const std::string& message);
 
         /**

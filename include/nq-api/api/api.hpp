@@ -46,12 +46,30 @@ namespace NQ_UI {
 
     class API {
     public:
+        /**
+         * Creates an API with the specified name.
+         * @param codename Name exposed to the client; must not be empty.
+         * @throws NQ_EXCEPTIONS::API::APINameBlank if codename is empty.
+         */
         explicit API(std::string codename);
 
+        /**
+         * Loads a script file to be exposed by this API.
+         * @param filepath Path to the script file.
+         * @throws NQ_EXCEPTIONS::API::CantOpenAPIFile if the file cannot be opened.
+         */
         void expose(std::string filepath);
 
         using ReturnPtr = std::unique_ptr<NQ_RETURN::ReturnType>;
 
+        /**
+         * Registers a callback under the specified method name, replacing any existing method with that name.
+         * The callback must return a value convertible to ReturnPtr and accept parameters of type std::string,
+         * int, bool, std::vector<std::string>, std::vector<int>, or std::vector<bool>.
+         * @param method_name Name used to invoke the callback; must not be empty.
+         * @param callback Callable to invoke when the method is called.
+         * @throws NQ_EXCEPTIONS::API::APIMethodBlank if method_name is empty.
+         */
         template<typename Callable>
         void expose_method(std::string method_name, Callable&& callback) {
             using Function = std::decay_t<Callable>;
@@ -83,6 +101,15 @@ namespace NQ_UI {
             );
         }
 
+        /**
+         * Invokes a registered method with its arguments supplied individually.
+         * @param method_name Name of the method to invoke.
+         * @param args Arguments forwarded to the registered callback.
+         * @return The callback's result.
+         * @throws NQ_EXCEPTIONS::API::NoAPIMethodFound if no method has the specified name.
+         * @throws NQ_EXCEPTIONS::API::InvalidAPIMethodArguments if the argument count is incorrect.
+         * @throws std::bad_any_cast if an argument's type does not match the callback's parameter type.
+         */
         template<typename... Args>
         requires (!(sizeof...(Args) == 1 &&
                     (std::is_same_v<std::decay_t<Args>, std::vector<std::any>> && ...)))
@@ -93,11 +120,32 @@ namespace NQ_UI {
             return call(method_name, static_cast<const std::vector<std::any>&>(arguments));
         }
 
+        /**
+         * Invokes a registered method with its arguments supplied as std::any values.
+         * @param method_name Name of the method to invoke.
+         * @param arguments Arguments passed to the registered callback.
+         * @return The callback's result.
+         * @throws NQ_EXCEPTIONS::API::NoAPIMethodFound if no method has the specified name.
+         * @throws NQ_EXCEPTIONS::API::InvalidAPIMethodArguments if the argument count is incorrect.
+         * @throws std::bad_any_cast if an argument's type does not match the callback's parameter type.
+         */
         ReturnPtr call(const std::string& method_name, const std::vector<std::any>& arguments) const;
 
+        /** @return The name assigned to this API. */
         std::string get_name() const;
+
+        /** @return The exposed script contents, or an empty vector if no script has been loaded. */
         std::vector<std::string> get_scripts() const;
+
+        /** @return Names of all registered methods; their order is unspecified. */
         std::vector<std::string> get_method_names() const;
+
+        /**
+         * Returns the declared argument types for a registered method.
+         * @param method_name Name of the method to inspect.
+         * @return Argument types in callback parameter order.
+         * @throws NQ_EXCEPTIONS::API::NoAPIMethodFound if no method has the specified name.
+         */
         std::vector<NQ_RETURN::RETURN_TYPE> get_method_argument_types(const std::string& method_name) const;
 
     private:
