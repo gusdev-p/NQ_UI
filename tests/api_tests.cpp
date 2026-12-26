@@ -1,4 +1,5 @@
 #include "nq-api/api/api.hpp"
+#include "nq-api/exceptions/api/api-exceptions.hpp"
 
 #include <exception>
 #include <iostream>
@@ -31,7 +32,7 @@ namespace {
     }
 
     void testEmptyApiNameIsRejected() {
-        requireThrows<std::runtime_error>([] {
+        requireThrows<NQ_EXCEPTIONS::API::APINameBlank>([] {
             NQ_UI::API api("");
         }, "An empty API name should be rejected.");
     }
@@ -82,7 +83,7 @@ namespace {
 
     void testEmptyMethodNameIsRejected() {
         NQ_UI::API api("editor");
-        requireThrows<std::runtime_error>([&api] {
+        requireThrows<NQ_EXCEPTIONS::API::APIMethodBlank>([&api] {
             api.expose_method("", []() -> NQ_UI::API::ReturnPtr {
                 return std::make_unique<NQ_RETURN::StringReturnType>();
             });
@@ -91,7 +92,7 @@ namespace {
 
     void testUnknownMethodIsRejected() {
         NQ_UI::API api("editor");
-        requireThrows<std::runtime_error>([&api] {
+        requireThrows<NQ_EXCEPTIONS::API::NoAPIMethodFound>([&api] {
             api.call("missing");
         }, "Calling an unknown method should fail.");
     }
@@ -102,7 +103,7 @@ namespace {
             return std::make_unique<NQ_RETURN::NumberReturnType>();
         });
 
-        requireThrows<std::invalid_argument>([&api] {
+        requireThrows<NQ_EXCEPTIONS::API::InvalidAPIMethodArguments>([&api] {
             api.call("needs_argument");
         }, "Calling a method with the wrong argument count should fail.");
     }
