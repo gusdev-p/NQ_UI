@@ -165,7 +165,7 @@ GtkWidget *NQ_UI::WebView::get_widget() const {
 
 void NQ_UI::WebView::setAPI(const NQ_UI::API& api) {
     if (apiInstalled) {
-        throw std::runtime_error("An API has already been attached to this WebView.");
+        throw NQ_EXCEPTIONS::WebView::TooManyAPIsToAttach("An API has already been attached to this WebView.");
     }
 
     WebKitUserContentManager* manager = webkit_web_view_get_user_content_manager(webview);
@@ -189,7 +189,7 @@ void NQ_UI::WebView::setAPI(const NQ_UI::API& api) {
         ipcSignalId = 0;
         this->api.reset();
         ipcHandlerName.clear();
-        throw std::runtime_error("Could not register the WebView IPC message handler.");
+        throw NQ_EXCEPTIONS::WebView::CantRegisterIPCHandler("Could not register the WebView IPC message handler.");
     }
 
     apiInstalled = true;

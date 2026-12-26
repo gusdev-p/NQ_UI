@@ -3,6 +3,7 @@
 //
 
 #include "nq-api/api/api.hpp"
+#include "nq-api/exceptions/api/api-exceptions.hpp"
 
 #include <fstream>
 #include <sstream>
@@ -11,7 +12,7 @@
 
 NQ_UI::API::API(std::string codename) {
     if (codename.empty()) {
-        throw std::runtime_error("The API name can't be blank :(");
+        throw NQ_EXCEPTIONS::API::APINameBlank("The API name can't be blank :(");
     }
     exposed_api = codename;
 }
@@ -20,7 +21,7 @@ void NQ_UI::API::expose(std::string filepath) {
     std::ifstream file(filepath);
 
     if (!file.is_open()) {
-        throw std::runtime_error("Could not open file");
+        throw NQ_EXCEPTIONS::API::CantOpenAPIFile("Could not open file");
     }
 
     std::stringstream buffer;
@@ -35,7 +36,7 @@ void NQ_UI::API::register_method(
     Method callback
 ) {
     if (method_name.empty()) {
-        throw std::runtime_error("The API method name can't be blank.");
+        throw NQ_EXCEPTIONS::API::APIMethodBlank("The API method name can't be blank.");
     }
 
     methods.insert_or_assign(method_name, std::move(callback));
@@ -49,12 +50,12 @@ NQ_UI::API::ReturnPtr NQ_UI::API::call(
     auto it = methods.find(method_name);
 
     if (it == methods.end()) {
-        throw std::runtime_error("No such `" + method_name + "`");
+        throw NQ_EXCEPTIONS::API::NoAPIMethodFound("No such `" + method_name + "`");
     }
 
     const auto argument_types = method_argument_types.find(method_name);
     if (argument_types == method_argument_types.end() || argument_types->second.size() != arguments.size()) {
-        throw std::invalid_argument("Invalid argument count for API method `" + method_name + "`.");
+        throw NQ_EXCEPTIONS::API::InvalidAPIMethodArguments("Invalid argument count for API method `" + method_name + "`.");
     }
 
     return it->second(arguments);
@@ -86,7 +87,7 @@ std::vector<std::string> NQ_UI::API::get_method_names() const {
 std::vector<NQ_RETURN::RETURN_TYPE> NQ_UI::API::get_method_argument_types(const std::string& method_name) const {
     auto it = method_argument_types.find(method_name);
     if (it == method_argument_types.end()) {
-        throw std::runtime_error("No such `" + method_name + "`");
+        throw NQ_EXCEPTIONS::API::NoAPIMethodFound("No such `" + method_name + "`");
     }
 
     return it->second;

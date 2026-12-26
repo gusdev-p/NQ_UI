@@ -40,6 +40,34 @@ namespace NQ_EXCEPTIONS {
                 return message.c_str();
             }
         };
+
+        /**
+         * When you try to expose more than 1 API in the same webview
+         */
+        class TooManyAPIsToAttach : public std::exception {
+        private:
+            std::string message;
+        public:
+            TooManyAPIsToAttach(const std::string& message) : message(message) {}
+
+            const char* what() const noexcept {
+                return message.c_str();
+            }
+        };
+
+        /**
+         * When some error happen in the process to attach the IPC Handler.
+         */
+        class CantRegisterIPCHandler : public std::exception {
+        private:
+            std::string message;
+        public:
+            CantRegisterIPCHandler(const std::string& message) : message(message) {}
+
+            const char* what() const noexcept {
+                return message.c_str();
+            }
+        };
     }
 }
 
