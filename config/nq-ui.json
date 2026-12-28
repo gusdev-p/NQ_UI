@@ -1,0 +1,9 @@
+{
+  "repository": "https://github.com/gusdev-p/NQ_UI.git",
+  "branch": "master",
+  "framework_directories": [
+    "api",
+    "include"
+  ],
+  "version": "0.1.0"
+}
