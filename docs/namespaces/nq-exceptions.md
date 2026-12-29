@@ -1,6 +1,6 @@
 # NQ_EXCEPTIONS Namespace
 
-`NQ_EXCEPTIONS` contains the framework's WebView-specific exception classes. Both derive from `std::exception`; catch them by reference and use `what()` to read the message.
+This page documents the framework's WebView-specific exception classes in `NQ_EXCEPTIONS::WebView`. They derive from `std::exception`; catch them by reference and use `what()` to read the message. Argument parser exceptions are documented with [NQ_APP](./nq-app.md).
 
 ## Exceptions
 

@@ -33,6 +33,8 @@ Represents the native application window and places the supplied WebView inside 
 
 - **Base class:** `Gtk::Window`.
 - **Constructor:** `Window(const NQ_CONFIGS::Window& config, GtkWidget* webview)`.
+- **`void ask_permission(const std::string& message, std::function<void(bool)> callback)`:** displays a modal Yes/No question; the callback receives `true` for Yes and `false` for No.
+- **`void warn(const std::string& message)`:** displays a modal message with an OK button.
 - **Public property:** `NQ_EVENT::Event<unsigned int, unsigned int> onResize` is emitted when the window's default width or height changes. It is intended to provide dimensions; the current implementation's height-change callback emits height before width, so check the order if relying on this event.
 
 ```c++
@@ -41,6 +43,26 @@ NQ_UI::Window window({.title = "My app", .width = 800, .height = 500}, view.get_
 ```
 
 The configuration also controls resizability, decorations, modality, and whether the close control is enabled. See [NQ_CONFIGS](./nq-configs.md). Because it is a `Gtk::Window`, GTKmm's inherited public API is available too.
+
+The window-level dialog helpers can be used without creating a `NQ_UI::Dialog` directly:
+
+```c++
+window.ask_permission("Save changes?", [](bool confirmed) {
+    if (confirmed) {
+        // Save the changes.
+    }
+});
+window.warn("The file could not be opened.");
+```
+
+### `NQ_UI::Dialog`
+
+Provides the same dialog operations as static helpers that take a parent window:
+
+- **`static void ask_permission(NQ_UI::Window& window, const std::string& message, std::function<void(bool)> callback)`:** opens a modal Yes/No question and passes the user's choice to the callback.
+- **`static void warn(NQ_UI::Window& window, const std::string& message)`:** opens a modal message with an OK button.
+
+This class is declared in `nq-api/dialog/dialog.hpp`, which is not included by the `nq-ui.hpp` umbrella header. Most applications can use the equivalent `Window::ask_permission` and `Window::warn` methods instead.
 
 ### `NQ_UI::WebView`
 

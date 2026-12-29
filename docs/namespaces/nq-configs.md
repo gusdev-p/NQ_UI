@@ -25,6 +25,7 @@ Used by `NQ_UI::Window`.
 ```c++
 unsigned int width = 600;
 unsigned int height = 400;
+bool set_size = true;
 std::string title = "NQ-UI";
 bool resizable = true;
 bool frame = true;
@@ -33,6 +34,7 @@ bool closable = true;
 ```
 
 - `width`, `height`: initial default window size, in pixels; defaults to `600` by `400`.
+- `set_size`: whether to apply `width` and `height` as the initial default size; defaults to `true`. Set it to `false` to let the window choose its size automatically.
 - `title`: title shown in the window frame; defaults to `NQ-UI`.
 - `resizable`: whether the user can resize the window; defaults to `true`.
 - `frame`: whether the window has its normal desktop decorations, such as a title bar; defaults to `true`.
@@ -44,7 +46,7 @@ Example:
 ```c++
 NQ_UI::WebView webview({.filepath = "index.html"});
 NQ_UI::Window window(
-    {.width = 900, .height = 600, .title = "My application", .resizable = true},
+    {.width = 900, .height = 600, .set_size = true, .title = "My application", .resizable = true},
     webview.get_widget()
 );
 ```
@@ -57,11 +59,13 @@ Used by `NQ_UI::WebView`.
 std::optional<std::string> url;
 std::optional<std::string> filepath;
 bool context_menu = false;
+bool print_console = true;
 ```
 
 - `url`: optional web address to load.
 - `filepath`: optional local file path to load.
 - `context_menu`: whether the browser's default right-click context menu is enabled; defaults to `false`.
+- `print_console`: whether WebKit JavaScript `console.*` output is printed to the application console; defaults to `true`.
 
 Set at most one of `url` and `filepath`. If neither is set, create the view and load a page later with `loadURL` or `loadFile`.
 
