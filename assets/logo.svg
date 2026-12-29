@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="141.40584mm"
+   height="92.699646mm"
+   viewBox="0 0 141.40584 92.699646"
+   version="1.1"
+   id="svg1"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs1" />
+  <g
+     id="layer1"
+     transform="translate(-12.148687,-13.877692)">
+    <g
+       id="hammer"
+       transform="rotate(32.503792,204.5334,207.82927)">
+      <path
+         style="font-variation-settings:'wght' 700;fill:#522100;fill-opacity:1;stroke-width:5.29167"
+         id="rect1"
+         width="13.685"
+         height="69.904106"
+         x="46.602737"
+         y="102.08219"
+         ry="0"
+         rx="0"
+         d="m 46.602737,102.08219 h 13.685001 v 67.09263 a 2.8114759,2.8114759 135 0 1 -2.811476,2.81148 l -8.062049,0 a 2.8114759,2.8114759 45 0 1 -2.811476,-2.81148 z" />
+      <path
+         style="font-variation-settings:'wght' 700;fill:#424242;fill-opacity:1;stroke-width:6.46088"
+         id="rect2"
+         width="39.556812"
+         height="13.272782"
+         x="37.464554"
+         y="93.171005"
+         ry="0"
+         rx="0"
+         d="m 42.501779,93.171005 h 21.246805 a 13.272782,13.272782 45 0 1 13.272782,13.272785 v 0 H 42.499057 a 5.0345032,5.0345032 45 0 1 -5.034503,-5.03451 v -3.20105 a 5.0372251,5.0372251 135 0 1 5.037225,-5.037225 z" />
+      <rect
+         style="font-variation-settings:'wght' 700;fill:#424242;fill-opacity:1;stroke-width:4.09921"
+         id="path2"
+         width="15.986182"
+         height="13.220824"
+         x="21.494776"
+         y="93.188232"
+         ry="2.8655972"
+         rx="0" />
+    </g>
+    <g
+       id="window"
+       transform="translate(-40.684932,-90.246576)">
+      <rect
+         style="font-variation-settings:'wght' 700;fill:#ffffff;fill-opacity:1;stroke:#5e64df;stroke-width:5.29167;stroke-opacity:1"
+         id="rect5"
+         width="89.506851"
+         height="77.671234"
+         x="55.479454"
+         y="116.50684"
+         ry="9.2465754" />
+      <path
+         style="font-variation-settings:'wght' 700;fill:#5e64df;fill-opacity:1;stroke:none;stroke-width:5.26478;stroke-opacity:1"
+         id="rect6"
+         width="94.823631"
+         height="37.356167"
+         x="52.844177"
+         y="113.9178"
+         ry="0"
+         rx="0"
+         d="m 71.852577,113.9178 h 56.350543 a 19.46469,19.46469 45 0 1 19.46469,19.46469 v 17.89148 H 52.844177 V 132.9262 a 19.0084,19.0084 135 0 1 19.0084,-19.0084 z"
+         transform="matrix(1,0,0,0.60794082,0,44.66252)" />
+    </g>
+    <text
+       xml:space="preserve"
+       style="font-size:48.628px;font-family:'Space Grotesk';-inkscape-font-specification:'Space Grotesk, @wght=700';font-variation-settings:'wght' 700;writing-mode:lr-tb;direction:ltr;fill:#464dda;fill-opacity:1;stroke:none;stroke-width:4.19093;stroke-opacity:1"
+       x="31.771292"
+       y="82.866432"
+       id="text7"
+       transform="scale(0.95113976,1.0513702)"><tspan
+         id="tspan7"
+         style="fill:#464dda;fill-opacity:1;stroke-width:4.19093"
+         x="31.771292"
+         y="82.866432">Nq</tspan></text>
+  </g>
+</svg>

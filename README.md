@@ -2,6 +2,10 @@
 
 [![Build and tests](https://github.com/gusdev-p/NQ_UI/actions/workflows/ci.yml/badge.svg)](https://github.com/gusdev-p/NQ_UI/actions/workflows/ci.yml)
 
+<p align="center">
+    <img src="assets/logo.svg" width="300">
+</p>
+
 A simple framework that has focus on HTML/CSS/JS UI. Inspired in the [Electron](https://www.electronjs.org/) and [Tauri](https://v2.tauri.app/).
 
 ## What is this framework for?
