@@ -57,12 +57,31 @@ window.warn("The file could not be opened.");
 
 ### `NQ_UI::Dialog`
 
-Provides the same dialog operations as static helpers that take a parent window:
+Provides static dialog helpers that take a parent window:
 
 - **`static void ask_permission(NQ_UI::Window& window, const std::string& message, std::function<void(bool)> callback)`:** opens a modal Yes/No question and passes the user's choice to the callback.
 - **`static void warn(NQ_UI::Window& window, const std::string& message)`:** opens a modal message with an OK button.
+- **`using PathCallback = std::function<void(std::optional<std::string>)>`:** callback type used by the file and directory selectors; it receives the selected path or `std::nullopt` if the dialog is cancelled or fails.
+- **`static void ask_for_file(NQ_UI::Window& window, PathCallback callback)`:** opens a file chooser and passes the selected file path to the callback.
+- **`static void ask_for_directory(NQ_UI::Window& window, PathCallback callback)`:** opens a directory chooser and passes the selected directory path to the callback.
 
-This class is declared in `nq-api/dialog/dialog.hpp`, which is not included by the `nq-ui.hpp` umbrella header. Most applications can use the equivalent `Window::ask_permission` and `Window::warn` methods instead.
+This class is declared in `nq-api/dialog/dialog.hpp`, which is not included by the `nq-ui.hpp` umbrella header. Include the dialog header to use these static helpers. `Window::ask_permission` and `Window::warn` are available as alternatives for the first two operations.
+
+```c++
+#include "nq-api/dialog/dialog.hpp"
+
+NQ_UI::Dialog::ask_for_file(window, [](std::optional<std::string> path) {
+    if (path) {
+        // Use the selected file path.
+    }
+});
+
+NQ_UI::Dialog::ask_for_directory(window, [](std::optional<std::string> path) {
+    if (path) {
+        // Use the selected directory path.
+    }
+});
+```
 
 ### `NQ_UI::WebView`
 

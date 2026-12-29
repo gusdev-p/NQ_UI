@@ -6,13 +6,16 @@
 #define NQ_APP_DIALOG_HPP
 
 #include <string>
-#include <vector>
+#include <functional>
+#include <optional>
 
 #include "nq-api/window/window.hpp"
 
 namespace NQ_UI {
     class Dialog {
     public:
+        using PathCallback = std::function<void(std::optional<std::string>)>;
+
         /**
          *  Open a window with a question and buttons to confirm or deny.
          * @param window The parent window.
@@ -27,6 +30,10 @@ namespace NQ_UI {
          * @param message The warning message to be displayed.
          */
         static void warn(NQ_UI::Window& window, const std::string& message);
+
+        static void ask_for_file(NQ_UI::Window& window, PathCallback callback);
+
+        static void ask_for_directory(NQ_UI::Window& window, PathCallback callback);
     };
 }
 

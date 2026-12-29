@@ -135,3 +135,41 @@ void NQ_UI::Dialog::warn(NQ_UI::Window &window, const std::string &message) {
 
     window_dialog->present();
 }
+
+
+void NQ_UI::Dialog::ask_for_directory(NQ_UI::Window &window, PathCallback callback) {
+    auto dialog = Gtk::FileDialog::create();
+
+    dialog->set_title("Select a Directory");
+
+    dialog->select_folder(
+        window,
+        [dialog, callback](const Glib::RefPtr<Gio::AsyncResult>& result) {
+            try {
+                auto folder = dialog->select_folder_finish(result);
+
+                callback(folder->get_path());
+            } catch (const Gtk::DialogError&) {
+                callback(std::nullopt);
+            }
+    });
+}
+
+void NQ_UI::Dialog::ask_for_file(NQ_UI::Window &window, PathCallback callback) {
+    auto dialog = Gtk::FileDialog::create();
+
+    dialog->set_title("Select a File");
+
+    dialog->open(
+        window,
+        [dialog, callback](const Glib::RefPtr<Gio::AsyncResult>& result) {
+            try {
+                auto file = dialog->open_finish(result);
+
+                callback(file->get_path());
+            } catch (const Gtk::DialogError&) {
+                callback(std::nullopt);
+            }
+        }
+    );
+}
