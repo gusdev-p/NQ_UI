@@ -1,6 +1,6 @@
 # NQ-UI
 
-[![Build and tests](https://github.com/gusdev-p/NQ_UI/actions/workflows/ci.yml/badge.svg)](https://github.com/gusdev-p/NQ_UI/actions/workflows/ci.yml)
+[![Windows build and tests](https://github.com/gusdev-p/NQ_UI/actions/workflows/ci.yml/badge.svg)](https://github.com/gusdev-p/NQ_UI/actions/workflows/ci.yml)
 
 <p align="center">
     <img src="assets/logo.svg" width="300">
