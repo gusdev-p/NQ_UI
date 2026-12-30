@@ -96,7 +96,7 @@ The application, windows, WebView2 controller, IPC, dialogs, and system helpers 
 
 ## Automated tests
 
-GitHub Actions builds the application and runs all native CTest suites (API, Event, JSON encoding, and UUID) on every push and pull request. The badge at the top of this README displays the latest workflow result. The test cases and their current scope are documented in [docs/testing.md](./docs/testing.md).
+GitHub Actions builds the Windows application and runs the Windows CTest suites (API, Event, JSON/IPC, UUID, and native text conversion) on every push and pull request. The badge at the top of this README displays the latest workflow result. The test cases and their current scope are documented in [docs/testing.md](./docs/testing.md).
 
 ## Contributing and security
 

@@ -1,4 +1,4 @@
-name: Build and tests
+name: Windows build and tests
 
 on:
   push:
@@ -6,31 +6,34 @@ on:
   workflow_dispatch:
 
 jobs:
-  linux:
-    runs-on: ubuntu-24.04
+  windows:
+    runs-on: windows-2022
+    env:
+      WEBVIEW2_SDK_ROOT: ${{ runner.temp }}\webview2-sdk
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
 
-      - name: Install build dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install --yes --no-install-recommends \
-            libgtkmm-4.0-dev \
-            libwebkitgtk-6.0-dev \
-            pkg-config \
-            uuid-dev
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.x'
 
-      - name: Install required CMake version
+      - name: Install CMake
+        run: python -m pip install cmake==4.4.5
+
+      - name: Download WebView2 SDK
+        shell: pwsh
         run: |
-          python3 -m venv "$RUNNER_TEMP/cmake-venv"
-          "$RUNNER_TEMP/cmake-venv/bin/pip" install cmake==4.4.5
+          $package = Join-Path $env:RUNNER_TEMP 'microsoft.web.webview2.1.0.4443.33.zip'
+          Invoke-WebRequest -Uri 'https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/1.0.4443.33/microsoft.web.webview2.1.0.4443.33.nupkg' -OutFile $package
+          Expand-Archive -LiteralPath $package -DestinationPath $env:WEBVIEW2_SDK_ROOT
 
       - name: Configure
-        run: '"$RUNNER_TEMP/cmake-venv/bin/cmake" -S . -B build -DBUILD_TESTING=ON'
+        run: cmake -S . -B build -DBUILD_TESTING=ON "-DNQ_WEBVIEW2_ROOT=$env:WEBVIEW2_SDK_ROOT"
 
       - name: Build application and tests
-        run: '"$RUNNER_TEMP/cmake-venv/bin/cmake" --build build --parallel'
+        run: cmake --build build --config Release --parallel
 
-      - name: Run all CTest suites
-        run: '"$RUNNER_TEMP/cmake-venv/bin/ctest" --test-dir build --output-on-failure --no-tests=error'
+      - name: Run Windows CTest suites
+        run: ctest --test-dir build -C Release --output-on-failure --no-tests=error

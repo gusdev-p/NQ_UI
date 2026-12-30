@@ -14,15 +14,15 @@ Thank you for your interest in improving NQ-UI. Contributions are welcome throug
 
 ## Build and tests
 
-On Linux, install GTKmm 4, WebKitGTK 6, `pkg-config`, and UUID development files. On Windows, install the WebView2 SDK and Runtime and set `NQ_WEBVIEW2_ROOT` to the extracted SDK package root. Then configure, build, and run the tests:
+Automated tests are currently built and run on Windows. Install or extract the Microsoft WebView2 SDK and set `NQ_WEBVIEW2_ROOT` to its package root (the CMake configuration can also discover the NuGet cache automatically). Install the WebView2 Runtime only if you intend to launch the application. Then configure, build, and run the tests from PowerShell:
 
-```sh
-cmake -S . -B build -DBUILD_TESTING=ON
-cmake --build build --parallel
-ctest --test-dir build --output-on-failure
+```powershell
+cmake -S . -B build -DBUILD_TESTING=ON -DNQ_WEBVIEW2_ROOT="C:\path\to\Microsoft.Web.WebView2"
+cmake --build build --config Release --parallel
+ctest --test-dir build -C Release --output-on-failure
 ```
 
-The automated tests cover API registration, events, UUID generation, and JSON encoding; Windows also tests JSON IPC decoding. They do not launch a native window or provide end-to-end WebView coverage; see [docs/testing.md](./docs/testing.md) for the current scope.
+The Windows test suites cover API registration, events, UUID generation, JSON encoding and IPC decoding, and UTF-8/UTF-16 conversions. They do not launch a native window or provide end-to-end WebView coverage; see [docs/testing.md](./docs/testing.md) for the current scope. Linux automated test suites are not maintained on this Windows-focused branch.
 
 ## Code and collaboration
 

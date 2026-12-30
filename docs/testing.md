@@ -1,13 +1,12 @@
 # Automated tests and continuous integration
 
-The GitHub Actions workflow at `.github/workflows/ci.yml` runs for every push, pull request, and manual dispatch. A successful workflow means the application and all four test executables compiled and the registered CTest suites passed. The status badge in the README shows the latest workflow result; it is updated by GitHub and does not require the workflow to commit changes back to the repository.
+The GitHub Actions workflow at `.github/workflows/ci.yml` runs for every push, pull request, and manual dispatch on Windows. It builds the Windows application and test executables, then runs the registered CTest suites. The status badge in the README shows the latest workflow result; it is updated by GitHub and does not require the workflow to commit changes back to the repository.
 
 ## Checks run by CI
 
-1. Install the platform dependencies: Linux uses `GTKmm 4`, `WebKitGTK 6`, `pkg-config`, and UUID development files; Windows uses the WebView2 SDK and Runtime.
-2. Configure the CMake project with testing enabled. Windows builds must pass `NQ_WEBVIEW2_ROOT` pointing at the extracted SDK package.
-3. Compile the `nq-app` application and the `nq-api-tests`, `nq-event-tests`, `nq-json-tests`, and `nq-uuid-tests` executables.
-4. Run the `api_tests`, `event_tests`, `json_tests`, and `uuid_tests` CTest suites with failure output enabled.
+1. Download the Microsoft WebView2 SDK package and configure CMake with `NQ_WEBVIEW2_ROOT` pointing at the extracted package.
+2. Compile the Windows `nq-app` application and the `nq-api-tests`, `nq-event-tests`, `nq-json-tests`, `nq-uuid-tests`, and `nq-windows-tests` executables.
+3. Run the `api_tests`, `event_tests`, `json_tests`, `uuid_tests`, and `windows_tests` CTest suites with failure output enabled.
 
 ## Automated test coverage
 
@@ -38,6 +37,12 @@ The `json_tests` suite checks:
 - Null return values serialize as `null`; non-finite numbers and mismatched return types are rejected.
 - Windows additionally checks JSON IPC parsing, Unicode escapes, all supported argument types, duplicate properties, malformed input, and type/range failures.
 
+The `windows_tests` suite checks:
+
+- UTF-8 and UTF-16 conversion round-trips non-ASCII text.
+- Invalid UTF-8 and unpaired UTF-16 surrogates are rejected.
+- Empty strings and null UTF-16 input are handled safely.
+
 The `uuid_tests` suite checks:
 
 - Generated UUIDs use the canonical 36-character hexadecimal form with hyphens.
@@ -45,4 +50,4 @@ The `uuid_tests` suite checks:
 
 ## Scope and limitations
 
-CI compiles the Linux desktop application but does not launch a GTK/WebKit window. The current Windows backend is not exercised by the repository's CI workflow; Windows compilation requires the Microsoft WebView2 SDK and Runtime. JSON unit tests cover Windows IPC decoding but not JavaScript-to-C++ IPC end-to-end. Rendering, page loading, dialogs, window lifecycle, and packaging remain outside the automated suites and require a Windows graphical environment for integration testing.
+Automated test targets are registered only for Windows. CI compiles the Windows application but does not launch a Win32 window or WebView2; JSON unit tests cover IPC message decoding but not JavaScript-to-C++ IPC end-to-end. Rendering, page loading, dialogs, window lifecycle, and packaging remain outside the automated suites and require a Windows graphical environment for integration testing.

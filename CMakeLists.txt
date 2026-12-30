@@ -126,12 +126,6 @@ else()
     )
 endif()
 
-if(WIN32)
-    set(NQ_UUID_TEST_LIBRARY ole32)
-else()
-    set(NQ_UUID_TEST_LIBRARY ${UUID_LIBRARY})
-endif()
-
 # build the app
 add_executable(nq-app
     ${NQ_PLATFORM_SOURCES}
@@ -171,7 +165,7 @@ set_target_properties(nq-app PROPERTIES
 )
 
 # build the test version
-if(BUILD_TESTING)
+if(BUILD_TESTING AND WIN32)
     add_executable(nq-api-tests
         tests/api_tests.cpp
         api/api.cpp
@@ -194,7 +188,7 @@ if(BUILD_TESTING)
         include
     )
     target_link_libraries(nq-event-tests PRIVATE
-        ${NQ_UUID_TEST_LIBRARY}
+        ole32
     )
     add_test(NAME event_tests COMMAND nq-event-tests)
 
@@ -204,9 +198,6 @@ if(BUILD_TESTING)
     target_include_directories(nq-json-tests PRIVATE
         include
     )
-    if(NOT WIN32)
-        target_link_libraries(nq-json-tests PRIVATE PkgConfig::WEBKIT)
-    endif()
     add_test(NAME json_tests COMMAND nq-json-tests)
 
     add_executable(nq-uuid-tests
@@ -216,7 +207,16 @@ if(BUILD_TESTING)
         include
     )
     target_link_libraries(nq-uuid-tests PRIVATE
-        ${NQ_UUID_TEST_LIBRARY}
+        ole32
     )
     add_test(NAME uuid_tests COMMAND nq-uuid-tests)
+
+    add_executable(nq-windows-tests
+        tests/windows_tests.cpp
+    )
+    target_include_directories(nq-windows-tests PRIVATE
+        api/windows
+    )
+    target_compile_definitions(nq-windows-tests PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+    add_test(NAME windows_tests COMMAND nq-windows-tests)
 endif()
