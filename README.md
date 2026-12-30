@@ -6,6 +6,8 @@
     <img src="assets/logo.svg" width="300">
 </p>
 
+Font used: [Space Grotesk](https://fonts.google.com/specimen/Space+Grotesk?preview.script=Latn)
+
 A simple framework that has focus on HTML/CSS/JS UI. Inspired in the [Electron](https://www.electronjs.org/) and [Tauri](https://v2.tauri.app/).
 
 ## What is this framework for?
@@ -14,7 +16,17 @@ The NQ-UI was designed for Web Apps that has as the frontend: HTML/CSS/JS. And a
 
 ## How to use?
 
-To use the NQ-UI framework is simple! Just clone this repository, and if you want, use the `src` directory to put your app, and compile with CMake! If you want to use it separately or don't want to use CMake just make sure the `include` and `api` directories are included! that are the only dependencies for the framework, obviously, unconsidering the `GTKmm-4.0` and `WebKitGTK-6.0`.
+To use the NQ-UI framework, put your application in `src` and build it with CMake. Linux uses GTKmm 4 and WebKitGTK 6. Windows uses the Win32 API and Microsoft WebView2; it requires the WebView2 SDK at build time and the WebView2 Runtime at run time.
+
+For a Windows build, install/extract the `Microsoft.Web.WebView2` SDK package and pass its package root to CMake:
+
+```powershell
+cmake -S . -B build -DBUILD_TESTING=ON -DNQ_WEBVIEW2_ROOT="C:\path\to\Microsoft.Web.WebView2"
+cmake --build build --config Release
+ctest --test-dir build -C Release --output-on-failure
+```
+
+The SDK root must contain `build/native/include/WebView2.h` and the matching `build/native/<architecture>/WebView2LoaderStatic.lib`. The Evergreen WebView2 Runtime must also be installed on machines running the application.
 
 ### Example of usage
 
@@ -76,7 +88,11 @@ window.addEventListener("download-progress", event => {
 });
 ```
 
-Send events after the page has loaded and registered its listener, and call `send` from the GTK/WebKit UI thread.
+Send events after the page has loaded and registered its listener, and call `send` from the native UI thread.
+
+### Windows backend notes
+
+The application, windows, WebView2 controller, IPC, dialogs, and system helpers use native Windows APIs. `WebView::get_widget()` returns an opaque native handle on Windows rather than a `GtkWidget*`; the existing `Window(config, webview.get_widget())` construction pattern remains valid. GTK-specific custom widgets and direct use of `Window::container` are not available on Windows; use HTML/CSS/JavaScript in the WebView for custom UI. For a modal window, set its transient parent with `Window::set_transient_for`; this disables and restores that parent while the modal window is shown. Windows file/folder dialogs invoke their callbacks synchronously after the native modal dialog closes. `System::get_accent_color` reports the DWM colorization color, which can differ from an application's theme-specific accent color.
 
 ## Automated tests
 

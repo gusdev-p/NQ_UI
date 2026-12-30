@@ -16,21 +16,15 @@
 #include <unordered_map>
 #include <vector>
 
+#ifndef _WIN32
 #include <webkit/webkit.h>
+#else
+#include "nq-api/webview/json_value.hpp"
+#endif
 
 #include "nq-api/api/return_type/return_types.hpp"
 
 namespace NQ_JSON {
-    struct JSCValueUnref {
-        void operator()(JSCValue* value) const {
-            if (value) {
-                g_object_unref(value);
-            }
-        }
-    };
-
-    using JSCValuePtr = std::unique_ptr<JSCValue, JSCValueUnref>;
-
     inline std::string jsonString(const std::string& value) {
         constexpr char hex[] = "0123456789abcdef";
         std::string result = "\"";
@@ -58,6 +52,18 @@ namespace NQ_JSON {
         result += '"';
         return result;
     }
+
+#ifndef _WIN32
+    struct JSCValueUnref {
+        void operator()(JSCValue* value) const {
+            if (value) {
+                g_object_unref(value);
+            }
+        }
+    };
+
+    using JSCValuePtr = std::unique_ptr<JSCValue, JSCValueUnref>;
+
 
     inline std::string readString(JSCValue* value) {
         if (!jsc_value_is_string(value)) {
@@ -171,6 +177,7 @@ namespace NQ_JSON {
 
         return arguments;
     }
+#endif
 
     template<typename T>
     const T& requireReturnType(const NQ_RETURN::ReturnType* value) {
@@ -321,9 +328,11 @@ namespace NQ_JSON {
         return result;
     }
 
+#ifndef _WIN32
     inline JSCValuePtr parseJson(JSCContext* context, const std::string& json) {
         return JSCValuePtr(jsc_value_new_from_json(context, json.c_str()));
     }
+#endif
 }
 
 #endif // NQ_APP_JSON_TRADUCTOR_HPP

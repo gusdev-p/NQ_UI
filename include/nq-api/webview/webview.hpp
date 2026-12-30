@@ -5,12 +5,14 @@
 #ifndef NQ_APP_WEBVIEW_HPP
 #define NQ_APP_WEBVIEW_HPP
 
-#include <gtkmm.h>
-#include <webkit/webkit.h>
 #include <memory>
 #include <optional>
 #include <string>
 #include <vector>
+#ifndef _WIN32
+#include <gtkmm.h>
+#include <webkit/webkit.h>
+#endif
 
 #include "nq-api/event/events.hpp"
 #include "nq-api/api/api.hpp"
@@ -29,7 +31,7 @@ namespace NQ_CONFIGS {
         // if true, every time you press the right click in your mouse it will show the classic menu of browsers.
         bool context_menu = false;
 
-        // if true, every 'console.*' operation in the WebKit will be displayed in the app console. Usually used for debug.
+        // if true, browser console operations will be displayed in the app console. Usually used for debug.
         bool print_console = true;
     };
 }
@@ -38,7 +40,7 @@ namespace NQ_UI {
     /**
      * Represents the entire WebView.
      * @param config The config array provided by NQ_CONFIGS, for default values use an empty one.
-     * @note To change WebView settings, use the get_widget() function.
+     * @note Use platform-specific native APIs to configure the underlying widget when needed.
      */
     class WebView {
     public:
@@ -46,11 +48,14 @@ namespace NQ_UI {
         ~WebView();
 
         /**
-         * Return the WebView as a default GtkWidget provided by the original GTK4 library.
-         * @return The WebView as GtkWidget
-         * @note The return is a GObject provided by the original GTK library written in C.
+         * Return the native WebView widget handle for the current platform.
+         * @return A GtkWidget pointer on Linux or an opaque native handle on Windows.
          */
+#ifdef _WIN32
+        void* get_widget() const;
+#else
         GtkWidget* get_widget() const;
+#endif
 
         /**
          * Provides a file path to the WebView display.
@@ -80,6 +85,13 @@ namespace NQ_UI {
         NQ_EVENT::Event<std::string, bool> onPageLoaded;
         NQ_EVENT::Event<std::string, std::string> onPageFailed;
     private:
+#ifdef _WIN32
+        friend class Window;
+        struct Impl;
+        static void attachWidget(void* widget, void* parent);
+        void sendJSON(const std::string& channel, const std::string& json);
+        std::unique_ptr<Impl> impl;
+#else
         static void handleIPCMessage(
             WebKitUserContentManager* manager,
             JSCValue* message,
@@ -96,6 +108,7 @@ namespace NQ_UI {
         std::string ipcHandlerName;
         std::shared_ptr<API> api;
         WebKitUserScript* ipcScript = nullptr;
+#endif
     };
 }
 

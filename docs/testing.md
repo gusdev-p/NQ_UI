@@ -4,8 +4,8 @@ The GitHub Actions workflow at `.github/workflows/ci.yml` runs for every push, p
 
 ## Checks run by CI
 
-1. Install the Linux build dependencies (`GTKmm 4`, `WebKitGTK 6`, `pkg-config`, and UUID development files).
-2. Configure the CMake project with testing enabled.
+1. Install the platform dependencies: Linux uses `GTKmm 4`, `WebKitGTK 6`, `pkg-config`, and UUID development files; Windows uses the WebView2 SDK and Runtime.
+2. Configure the CMake project with testing enabled. Windows builds must pass `NQ_WEBVIEW2_ROOT` pointing at the extracted SDK package.
 3. Compile the `nq-app` application and the `nq-api-tests`, `nq-event-tests`, `nq-json-tests`, and `nq-uuid-tests` executables.
 4. Run the `api_tests`, `event_tests`, `json_tests`, and `uuid_tests` CTest suites with failure output enabled.
 
@@ -36,6 +36,7 @@ The `json_tests` suite checks:
 - JSON escaping for quotes, backslashes, control characters, and map keys.
 - Serialization of scalar values, vectors, nested maps, and all six API return types.
 - Null return values serialize as `null`; non-finite numbers and mismatched return types are rejected.
+- Windows additionally checks JSON IPC parsing, Unicode escapes, all supported argument types, duplicate properties, malformed input, and type/range failures.
 
 The `uuid_tests` suite checks:
 
@@ -44,4 +45,4 @@ The `uuid_tests` suite checks:
 
 ## Scope and limitations
 
-CI compiles the desktop application but does not launch a GTK/WebKit window. JSON tests cover encoding only; decoding `JSCValue` arguments, rendering, WebKit page loading, JavaScript-to-C++ IPC end-to-end, dialogs, window lifecycle, and packaging on other operating systems remain outside these unit suites. Those behaviors require integration tests and, for UI flows, a graphical or headless display environment.
+CI compiles the Linux desktop application but does not launch a GTK/WebKit window. The current Windows backend is not exercised by the repository's CI workflow; Windows compilation requires the Microsoft WebView2 SDK and Runtime. JSON unit tests cover Windows IPC decoding but not JavaScript-to-C++ IPC end-to-end. Rendering, page loading, dialogs, window lifecycle, and packaging remain outside the automated suites and require a Windows graphical environment for integration testing.

@@ -14,7 +14,7 @@ Thank you for your interest in improving NQ-UI. Contributions are welcome throug
 
 ## Build and tests
 
-Install the project's build dependencies (including GTKmm 4 and WebKitGTK 6), then configure, build, and run the tests:
+On Linux, install GTKmm 4, WebKitGTK 6, `pkg-config`, and UUID development files. On Windows, install the WebView2 SDK and Runtime and set `NQ_WEBVIEW2_ROOT` to the extracted SDK package root. Then configure, build, and run the tests:
 
 ```sh
 cmake -S . -B build -DBUILD_TESTING=ON
@@ -22,7 +22,7 @@ cmake --build build --parallel
 ctest --test-dir build --output-on-failure
 ```
 
-The current automated tests cover the native API registration and dispatch layer. They do not launch a GTK/WebKit window or provide end-to-end UI coverage; see [docs/testing.md](./docs/testing.md) for the current scope.
+The automated tests cover API registration, events, UUID generation, and JSON encoding; Windows also tests JSON IPC decoding. They do not launch a native window or provide end-to-end WebView coverage; see [docs/testing.md](./docs/testing.md) for the current scope.
 
 ## Code and collaboration
 

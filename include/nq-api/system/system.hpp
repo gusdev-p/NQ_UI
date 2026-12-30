@@ -6,7 +6,13 @@
 #define NQ_APP_SYSTEM_HPP
 
 #include <string>
+#ifdef _WIN32
+namespace NQ_UI {
+    class Window;
+}
+#else
 #include <gtkmm/widget.h>
+#endif
 
 namespace NQ_APP {
     class System {
@@ -22,7 +28,11 @@ namespace NQ_APP {
          * @param widget Your app window.
          * @return The current accent color in RGBA CSS style.
          */
+#ifdef _WIN32
+        static std::string get_accent_color(NQ_UI::Window& window);
+#else
         static std::string get_accent_color(Gtk::Widget& widget);
+#endif
 
         /**
          * Returns the path of the current user directory.

@@ -1,6 +1,7 @@
 #include "nq-api/webview/json_traductor.hpp"
 
 #include <exception>
+#include <any>
 #include <iostream>
 #include <limits>
 #include <map>
@@ -108,6 +109,56 @@ namespace {
         }, "A return type inconsistent with its reported type should be rejected.");
     }
 
+#ifdef _WIN32
+    void testWindowsIPCJsonDecoding() {
+        const auto request = NQ_JSON::parseJson(
+            R"({"method":"summarize","args":["text \uD83D\uDE00",7,true,["one","two"],[3,-5],[false,true]]})"
+        );
+        const std::vector<NQ_RETURN::RETURN_TYPE> types{
+            NQ_RETURN::STRING,
+            NQ_RETURN::NUMBER,
+            NQ_RETURN::BOOLEAN,
+            NQ_RETURN::STRING_LIST,
+            NQ_RETURN::NUMBER_LIST,
+            NQ_RETURN::BOOLEAN_LIST
+        };
+        require(NQ_JSON::decodeMethodName(request) == "summarize", "The IPC method name was not decoded.");
+        const auto arguments = NQ_JSON::decodeArguments(request, "summarize", types);
+        require(std::any_cast<std::string>(arguments[0]) == "text \xf0\x9f\x98\x80", "Unicode JSON escapes were not decoded.");
+        require(std::any_cast<int>(arguments[1]) == 7, "The IPC integer argument was not decoded.");
+        require(std::any_cast<bool>(arguments[2]), "The IPC boolean argument was not decoded.");
+        require(
+            std::any_cast<std::vector<std::string>>(arguments[3]) == std::vector<std::string>{"one", "two"},
+            "The IPC string array was not decoded."
+        );
+        require(
+            std::any_cast<std::vector<int>>(arguments[4]) == std::vector<int>{3, -5},
+            "The IPC number array was not decoded."
+        );
+        require(
+            std::any_cast<std::vector<bool>>(arguments[5]) == std::vector<bool>{false, true},
+            "The IPC boolean array was not decoded."
+        );
+    }
+
+    void testWindowsIPCJsonRejectsInvalidRequests() {
+        requireThrows<std::invalid_argument>([] {
+            NQ_JSON::parseJson(R"({"method":"x","method":"y","args":[]})");
+        }, "Duplicate JSON properties should be rejected.");
+        requireThrows<std::invalid_argument>([] {
+            NQ_JSON::parseJson(R"({"args":[1,]})");
+        }, "Malformed JSON arrays should be rejected.");
+
+        const auto request = NQ_JSON::parseJson(R"({"method":"value","args":[1.5]})");
+        requireThrows<std::invalid_argument>([&request] {
+            NQ_JSON::decodeArguments(request, "value", {NQ_RETURN::NUMBER});
+        }, "Non-integer values should not be accepted for integer API arguments.");
+        requireThrows<std::invalid_argument>([&request] {
+            NQ_JSON::decodeArguments(request, "value", {NQ_RETURN::STRING});
+        }, "Mismatched IPC argument types should be rejected.");
+    }
+#endif
+
     void runTest(const char* name, void (*test)()) {
         test();
         std::cout << "[PASS] " << name << '\n';
@@ -120,6 +171,10 @@ int main() {
         runTest("JSON scalars, collections, and nested maps are encoded", testScalarAndCollectionEncoding);
         runTest("all API return types and null are encoded", testAllReturnTypesAreEncoded);
         runTest("invalid JSON values are rejected", testInvalidValuesAreRejected);
+#ifdef _WIN32
+        runTest("WebView2 IPC JSON arguments are decoded", testWindowsIPCJsonDecoding);
+        runTest("invalid WebView2 IPC JSON requests are rejected", testWindowsIPCJsonRejectsInvalidRequests);
+#endif
     } catch (const std::exception& exception) {
         std::cerr << "[FAIL] " << exception.what() << '\n';
         return 1;

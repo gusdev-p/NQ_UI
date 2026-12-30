@@ -5,7 +5,11 @@
 #ifndef NQ_APP_APP_HPP
 #define NQ_APP_APP_HPP
 
+#include <memory>
+#include <string>
+#ifndef _WIN32
 #include <gtkmm.h>
+#endif
 
 #include "nq-api/window/window.hpp"
 #include "nq-api/event/events.hpp"
@@ -31,9 +35,18 @@ namespace NQ_UI {
      * Represents the NQ-UI App.
      * @param config The config array provided by NQ_CONFIGS, for default values use an empty one.
      */
+#ifdef _WIN32
+    class App {
+#else
     class App : public Gtk::Application {
+#endif
     public:
         App(const NQ_CONFIGS::App& config);
+#ifdef _WIN32
+        ~App();
+        int run();
+        int run(int argc, char** argv);
+#endif
 
         /**
          * Receives and attach a Window into the App, allowing the UI to work.
@@ -47,7 +60,14 @@ namespace NQ_UI {
          */
         NQ_EVENT::Event<> onClose;
 
+#ifdef _WIN32
+        Window* main_window = nullptr;
+    private:
+        struct Impl;
+        std::unique_ptr<Impl> impl;
+#else
         Gtk::Window* main_window;
+#endif
 
     };
 }

@@ -5,7 +5,14 @@
 #ifndef NQ_APP_WINDOW_HPP
 #define NQ_APP_WINDOW_HPP
 
+#include <functional>
+#include <string>
+#include <utility>
+#ifdef _WIN32
+#include <memory>
+#else
 #include <gtkmm.h>
+#endif
 #include "nq-api/event/events.hpp"
 
 namespace NQ_CONFIGS {
@@ -39,11 +46,24 @@ namespace NQ_UI {
     /**
      * Represents the Window of your App. With the UI included!
      * @param config A NQ_CONFIGS config array, for default values use an empty one.
-     * @note This class is a Gtk::Window too, so if you want to add some extra UI items feel free!
+     * @note On Linux this class is a Gtk::Window; custom GTK widgets are platform-specific.
      */
+#ifdef _WIN32
+    class Window {
+#else
     class Window: public Gtk::Window {
+#endif
     public:
+#ifdef _WIN32
+        Window(const NQ_CONFIGS::Window& config, void* webview);
+        ~Window();
+        void* get_native_handle() const;
+        void present();
+        void close();
+        void set_transient_for(Window& parent);
+#else
         Window(const NQ_CONFIGS::Window& config, GtkWidget* webview);
+#endif
 
         /**
          * Open a window with a question and buttons to confirm or deny it.
@@ -64,7 +84,16 @@ namespace NQ_UI {
          */
         NQ_EVENT::Event<unsigned int, unsigned int> onResize;
 
+#ifdef _WIN32
+    private:
+        friend class App;
+        struct Impl;
+        std::unique_ptr<Impl> impl;
+        void mark_as_application_window();
+#else
+    public:
         Gtk::Box container;
+#endif
     };
 }
 
