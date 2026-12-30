@@ -8,8 +8,6 @@ on:
 jobs:
   windows:
     runs-on: windows-2022
-    env:
-      WEBVIEW2_SDK_ROOT: ${{ runner.temp }}\webview2-sdk
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -24,12 +22,16 @@ jobs:
 
       - name: Download WebView2 SDK
         shell: pwsh
+        env:
+          WEBVIEW2_SDK_ROOT: ${{ runner.temp }}\webview2-sdk
         run: |
           $package = Join-Path $env:RUNNER_TEMP 'microsoft.web.webview2.1.0.4443.33.zip'
           Invoke-WebRequest -Uri 'https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/1.0.4443.33/microsoft.web.webview2.1.0.4443.33.nupkg' -OutFile $package
           Expand-Archive -LiteralPath $package -DestinationPath $env:WEBVIEW2_SDK_ROOT
 
       - name: Configure
+        env:
+          WEBVIEW2_SDK_ROOT: ${{ runner.temp }}\webview2-sdk
         run: cmake -S . -B build -DBUILD_TESTING=ON "-DNQ_WEBVIEW2_ROOT=$env:WEBVIEW2_SDK_ROOT"
 
       - name: Build application and tests
