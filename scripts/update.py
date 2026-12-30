@@ -72,7 +72,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
     print("[\033[34mINFO\033[0m]: Fetching latest version...")
     process = sb.Popen(
-        ["git", "clone", "--depth", "1", config["repository"], str(repo)],
+        ["git", "clone", "-b", config["branch"], "--depth", "1", config["repository"], str(repo)],
         stdout=sb.DEVNULL,
         stderr=sb.DEVNULL
     )
