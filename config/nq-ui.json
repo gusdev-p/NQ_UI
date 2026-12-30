@@ -1,6 +1,6 @@
 {
   "repository": "https://github.com/gusdev-p/NQ_UI.git",
-  "branch": "master",
+  "branch": "windows-backend",
   "framework_directories": [
     "api",
     "include"
